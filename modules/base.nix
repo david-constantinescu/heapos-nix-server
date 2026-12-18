@@ -33,6 +33,8 @@
   };
 
   # administrators (the wheel group, which the main user is in) use sudo with their own password
+  # Wi-Fi power saving makes many laptop chips drop the connection; the little battery it saves is not worth it
+  networking.networkmanager.wifi.powersave = lib.mkDefault false;
   security.sudo = { enable = true; wheelNeedsPassword = lib.mkDefault true; };
 
   networking.networkmanager.enable = lib.mkDefault true;

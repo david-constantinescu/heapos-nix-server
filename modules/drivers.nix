@@ -19,6 +19,50 @@ in {
   hardware.cpu.intel.updateMicrocode = true;
   hardware.cpu.amd.updateMicrocode = true;
 
+  # Some Wi-Fi drivers wedge (the Broadcom wl driver on 2012 MacBooks stops scanning and never comes back
+  # until a restart). This checks every 20 seconds; if Wi-Fi has been down for about a minute while the
+  # radio is meant to be on, it reconnects, and if that fails it reloads the driver and restarts NetworkManager.
+  systemd.services.heap-wifi-watchdog = {
+    description = "Bring Wi-Fi back when the driver wedges";
+    after = [ "NetworkManager.service" ];
+    path = [ pkgs.gawk pkgs.networkmanager pkgs.iproute2 pkgs.iputils pkgs.kmod pkgs.util-linux pkgs.coreutils pkgs.gnugrep pkgs.systemd ];
+    serviceConfig = { Type = "oneshot"; StateDirectory = "heap-wifi"; };
+    script = ''
+      state=/var/lib/heap-wifi/fails
+      nmcli radio wifi | grep -qx enabled || { echo 0 > $state; exit 0; }       # Wi-Fi switched off on purpose
+      rfkill list wifi 2>/dev/null | grep -q "Soft blocked: yes" && { echo 0 > $state; exit 0; }
+      dev=$(nmcli -t -f DEVICE,TYPE device | awk -F: '$2=="wifi"{print $1; exit}')
+      [ -n "$dev" ] || exit 0
+      # on a cable there is nothing to repair
+      if ip route show default | grep -v " dev $dev " | grep -q default; then echo 0 > $state; exit 0; fi
+      ok=1
+      if nmcli -t -f DEVICE,STATE device | grep -q "^$dev:connected"; then
+        gw=$(ip route show default dev "$dev" | awk '{print $3; exit}')
+        if [ -n "$gw" ] && ! ping -c2 -W2 "$gw" >/dev/null 2>&1; then ok=0; fi
+      else
+        # no saved network, nothing to bring back
+        nmcli -t -f TYPE connection show | grep -q wireless || { echo 0 > $state; exit 0; }
+        ok=0
+      fi
+      if [ $ok = 1 ]; then echo 0 > $state; exit 0; fi
+      n=$(( $(cat $state 2>/dev/null || echo 0) + 1 )); echo $n > $state
+      echo "Wi-Fi down for check $n"
+      if [ $n = 2 ]; then nmcli device connect "$dev" || true; fi
+      if [ $n -ge 4 ]; then
+        mod=$(basename "$(readlink -f /sys/class/net/$dev/device/driver/module 2>/dev/null)" 2>/dev/null || true)
+        echo "Reloading the Wi-Fi driver ($mod) and restarting NetworkManager"
+        systemctl stop NetworkManager
+        [ -n "$mod" ] && { modprobe -r "$mod" || true; sleep 2; modprobe "$mod" || true; }
+        systemctl start NetworkManager
+        echo 0 > $state
+      fi
+    '';
+  };
+  systemd.timers.heap-wifi-watchdog = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = { OnBootSec = "2min"; OnUnitInactiveSec = "20s"; };
+  };
+
   # wl is marked insecure (flaws reachable over Wi-Fi). It is shipped everywhere but only
   # loaded on machines that have one of the chips above; all others use kernel drivers.
   boot.extraModulePackages = [ config.boot.kernelPackages.broadcom_sta ];
