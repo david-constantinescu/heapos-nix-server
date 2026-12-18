@@ -1,0 +1,17 @@
+{"drivers": [
+  {"id": "rtl8821cu", "group": "USB Wi-Fi adapters", "name": "Realtek RTL8821CU / 8811CU", "about": "Small AC600 adapters with Bluetooth", "kernel": "rtl8821cu"},
+  {"id": "rtl88x2bu", "group": "USB Wi-Fi adapters", "name": "Realtek RTL8812BU / 8822BU", "about": "AC1200 and AC1300 adapters", "kernel": "rtl88x2bu"},
+  {"id": "rtl8188eus", "group": "USB Wi-Fi adapters", "name": "Realtek RTL8188EUS", "about": "Tiny N150 adapters", "kernel": "rtl8188eus-aircrack"},
+  {"id": "printer-hp", "group": "Printers", "name": "HP printers, with HP's plugin", "about": "For HP printers that need their own firmware", "print": ["hplipWithPlugin"], "unfree": true},
+  {"id": "printer-brother-inkjet", "group": "Printers", "name": "Brother inkjet and colour printers", "about": "Brother's own driver", "print": ["brgenml1cupswrapper"], "unfree": true},
+  {"id": "printer-canon-laser", "group": "Printers", "name": "Canon laser printers", "about": "Canon's UFR II driver", "print": ["canon-cups-ufr2"], "unfree": true},
+  {"id": "printer-samsung", "group": "Printers", "name": "Samsung printers", "about": "Samsung's unified driver", "print": ["samsung-unified-linux-driver"], "unfree": true},
+  {"id": "printer-dymo", "group": "Printers", "name": "Dymo label printers", "about": "LabelWriter models", "print": ["cups-dymo"], "fedora": ["dymo-cups-drivers"]},
+  {"id": "scanner-epson", "group": "Scanners", "name": "Epson scanners", "about": "Epson's own scanner driver", "scan": ["epkowa"], "unfree": true},
+  {"id": "xbox-dongle", "group": "Game controllers", "name": "Xbox wireless adapter", "about": "The USB adapter for Xbox controllers", "option": "xone", "unfree": true},
+  {"id": "steam-devices", "group": "Game controllers", "name": "Steam and other controllers", "about": "Lets games reach controllers and headsets", "option": "steam", "fedora": ["steam-devices"]},
+  {"id": "razer", "group": "Keyboards and mice", "name": "Razer devices", "about": "Lights and settings (OpenRazer)", "option": "razer"},
+  {"id": "tablet", "group": "Keyboards and mice", "name": "Drawing tablets", "about": "OpenTabletDriver, for Wacom, Huion, XP-Pen and others", "option": "tablet"},
+  {"id": "facetimehd", "group": "Cameras and readers", "name": "Apple FaceTime HD camera", "about": "MacBooks from 2013 on. Older ones work without it", "option": "facetimehd", "unfree": true},
+  {"id": "fingerprint", "group": "Cameras and readers", "name": "Fingerprint reader", "about": "Sign in with a finger, where the reader is supported", "option": "fingerprint", "fedora": ["fprintd", "fprintd-pam"]}
+]}

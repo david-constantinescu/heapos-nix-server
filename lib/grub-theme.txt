@@ -1,0 +1,55 @@
+desktop-image: "background.png"
+desktop-color: "#000000"
+title-text: ""
+# every card is drawn 16 pixels bigger than its item on all sides (the size of the corner pictures),
+# so the spacing is the gap wanted plus 32
+terminal-font: "@regular@"
+
++ image {
+  left = 50%-66
+  top = 9%
+  width = 132
+  height = 132
+  file = "logo.png"
+}
+
++ label {
+  top = 9%+150
+  left = 0
+  width = 100%
+  align = "center"
+  text = "HeapOS"
+  font = "@title@"
+  color = "#ffffff"
+}
+
++ boot_menu {
+  left = 50%-330
+  width = 660
+  top = 42%
+  height = 42%
+  item_font = "@regular@"
+  item_color = "#e4e4e8"
+  selected_item_font = "@bold@"
+  selected_item_color = "#ffffff"
+  item_height = 36
+  item_padding = 14
+  item_spacing = 42
+  icon_width = 0
+  icon_height = 0
+  item_icon_space = 0
+  item_pixmap_style = "item_*.png"
+  selected_item_pixmap_style = "select_*.png"
+  scrollbar = false
+}
+
++ label {
+  id = "__timeout__"
+  top = 91%
+  left = 0
+  width = 100%
+  align = "center"
+  text = "Starting in %d s"
+  font = "@small@"
+  color = "#a0a0a8"
+}
