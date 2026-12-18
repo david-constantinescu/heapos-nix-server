@@ -26,16 +26,19 @@
 
   users.users.${config.heap.user} = {
     isNormalUser = true;
-    description = config.heap.fullName;
+    description = lib.mkDefault config.heap.fullName;
     extraGroups = [ "wheel" "networkmanager" "dialout" "video" "audio" "podman" ];
     linger = true; # user services run without a login
     openssh.authorizedKeys.keys = config.heap.sshKeys;
   };
 
-  networking.networkmanager.enable = true;
-  time.timeZone = config.heap.timeZone;
-  i18n.defaultLocale = config.heap.locale;
-  services.xserver.xkb.layout = config.heap.keyboard;
+  # administrators (the wheel group, which the main user is in) use sudo with their own password
+  security.sudo = { enable = true; wheelNeedsPassword = lib.mkDefault true; };
+
+  networking.networkmanager.enable = lib.mkDefault true;
+  time.timeZone = lib.mkDefault config.heap.timeZone;
+  i18n.defaultLocale = lib.mkDefault config.heap.locale;
+  services.xserver.xkb.layout = lib.mkDefault config.heap.keyboard;
   console.useXkbConfig = true;
   environment.systemPackages = with pkgs; [ git curl rsync htop btop distrobox tmux ffmpeg nodejs python3 uv jq ];
 }

@@ -1,6 +1,7 @@
 # The whole disk is erased and laid out from this file
-{ config, ... }: {
-  disko.devices.disk.main = {
+# (Computers upgraded from another NixOS keep their own disks: there the disko module is not loaded.)
+{ config, lib, options, ... }: {
+  config = lib.mkIf (options ? disko) { disko.devices.disk.main = {
     device = config.heap.disk;
     type = "disk";
     content = {
@@ -29,4 +30,5 @@
       };
     };
   };
+};
 }
