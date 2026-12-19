@@ -36,7 +36,7 @@ in {
     filter = path: _type: !(builtins.elem (baseNameOf path) [ "tests" "extras" "__pycache__" ".git" "local" ]);
   };
   environment.etc."heap-live".text = "live\n";
-  environment.systemPackages = [ pkgs.git pkgs.jq pkgs.tmux disko.packages.x86_64-linux.disko engine remote auto fleet.answers ];
+  environment.systemPackages = [ pkgs.git pkgs.jq pkgs.tmux disko.packages.${pkgs.stdenv.hostPlatform.system}.disko engine remote auto fleet.answers ];
 
   # unattended: heap.answers=... on the boot line
   systemd.services.heap-autoinstall = {

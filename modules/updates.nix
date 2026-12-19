@@ -8,6 +8,11 @@ in {
   # nix must accept it whoever owns it.
   programs.git = { enable = true; config.safe.directory = "/etc/heap"; };
 
+  # On a desktop, building packages gives way to whatever is being done: an update
+  # on a two-core laptop must not make the browser and the pointer stutter.
+  nix.daemonCPUSchedPolicy = lib.mkIf gui (lib.mkDefault "idle");
+  nix.daemonIOSchedClass = lib.mkIf gui (lib.mkDefault "idle");
+
   systemd.services.heap-update = {
     description = "Install HeapOS updates";
     after = [ "network-online.target" ];
@@ -30,8 +35,11 @@ in {
       Type = "oneshot";
       ExecStart = "${pkgs.python3}/bin/python3 ${../apps/welcome/autoupdate.py}";
       StateDirectory = "heap-update";
-      Nice = 10;
+      Nice = 19;
       IOSchedulingPriority = 7;
+      # most of an update's work before the builds is in this service itself
+      CPUWeight = 20;
+      IOWeight = 20;
     };
   };
 

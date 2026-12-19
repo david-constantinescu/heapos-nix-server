@@ -1,8 +1,11 @@
 { config, pkgs, lib, ... }: {
-  imports = [ ./options.nix ./cli.nix ./drivers.nix ./disk.nix ./updates.nix ./region.nix ];
+  imports = [ ./options.nix ./cli.nix ./drivers.nix ./disk.nix ./updates.nix ./region.nix ./speed.nix ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
-  nix.gc = { automatic = true; dates = "weekly"; options = "--delete-older-than 30d"; };
+  # heap.keepBuilds = N keeps the newest N system builds instead of deleting by age
+  nix.gc = { automatic = true; dates = "weekly"; options = if config.heap.keepBuilds > 0 then "" else "--delete-older-than 30d"; };
+  systemd.services.nix-gc.preStart = lib.mkIf (config.heap.keepBuilds > 0)
+    "${config.nix.package}/bin/nix-env --delete-generations +${toString config.heap.keepBuilds} -p /nix/var/nix/profiles/system";
   nixpkgs.config.allowUnfree = true;
   system.stateVersion = lib.mkDefault "26.11";
   system.nixos.distroName = "HeapOS";
@@ -42,5 +45,5 @@
   i18n.defaultLocale = lib.mkDefault config.heap.locale;
   services.xserver.xkb.layout = lib.mkDefault config.heap.keyboard;
   console.useXkbConfig = true;
-  environment.systemPackages = with pkgs; [ git curl rsync htop btop distrobox tmux ffmpeg nodejs python3 uv jq ];
+  environment.systemPackages = with pkgs; [ git curl rsync btop distrobox tmux ffmpeg nodejs python3 uv jq ];
 }

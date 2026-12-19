@@ -16,6 +16,12 @@
         heap-server = host (common ++ [ ./hosts/generic { networking.hostName = nixpkgs.lib.mkDefault "heap-server"; heap.neverSleep = true; } ]);
         # an ordinary NixOS turned into HeapOS in place: see scripts/upgrade-nixos.sh
         heap-server-upgrade = host ([ ./modules/base.nix ./modules/server.nix ./hosts/upgrade ]);
+        # the same stick for 64-bit ARM computers that boot by UEFI (not Apple Silicon Macs)
+        installer-aarch64 = nixpkgs.lib.nixosSystem {
+          system = "aarch64-linux";
+          specialArgs = { inherit self disko; };
+          modules = [ ./installer ];
+        };
         # the text-only server medium: ISO of installer/server.nix
         installer-server = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";

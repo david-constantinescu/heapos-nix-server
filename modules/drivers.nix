@@ -4,7 +4,7 @@ let
   # Broadcom chips that only work well with the proprietary "wl" driver (PCI ids)
   needsWl = "4311|4312|4315|4327|4328|4329|432a|432b|432c|432d|4331|4353|4357|4358|4359|4360|4365|43a0|43b1|4727";
   # the wl driver itself is always on the system, so switching it on never needs a download
-  useWl = config.heap.nonfree && !config.heap.broadcomStatic;
+  useWl = config.heap.nonfree && !config.heap.broadcomStatic && pkgs.stdenv.hostPlatform.isx86; # wl only exists for PCs
   # the same ids as udev writes them: 0x4311|0x4312|...
   wlPattern = lib.concatMapStringsSep "|" (id: "0x${id}") (lib.splitString "|" needsWl);
 in {
@@ -16,8 +16,8 @@ in {
   hardware.enableAllFirmware = config.heap.nonfree;
   hardware.enableRedistributableFirmware = true;
   hardware.firmware = [ pkgs.sof-firmware ];
-  hardware.cpu.intel.updateMicrocode = true;
-  hardware.cpu.amd.updateMicrocode = true;
+  hardware.cpu.intel.updateMicrocode = pkgs.stdenv.hostPlatform.isx86;
+  hardware.cpu.amd.updateMicrocode = pkgs.stdenv.hostPlatform.isx86;
 
   # Some Wi-Fi drivers wedge (the Broadcom wl driver on 2012 MacBooks stops scanning and never comes back
   # until a restart). This checks every 20 seconds; if Wi-Fi has been down for about a minute while the
@@ -63,9 +63,33 @@ in {
     timerConfig = { OnBootSec = "2min"; OnUnitInactiveSec = "20s"; };
   };
 
+  # A MacBook that gets too hot is switched off by its own controller with no warning and no log. thermald slows
+  # the processor down before that point, and a once-a-minute note of the hottest core is kept in the journal
+  # ("journalctl -t heap-temp"), so the next time a computer vanishes the last temperature before it is known.
+  services.thermald.enable = lib.mkDefault pkgs.stdenv.hostPlatform.isx86;
+  systemd.services.heap-temp-log = {
+    description = "Note the hottest processor core";
+    serviceConfig.Type = "oneshot";
+    path = [ pkgs.coreutils pkgs.util-linux ];
+    script = ''
+      max=0
+      for f in /sys/class/hwmon/hwmon*/temp*_input; do
+        [ -r "$f" ] || continue
+        v=$(cat "$f" 2>/dev/null || echo 0)
+        [ "$v" -gt "$max" ] 2>/dev/null && max=$v
+      done
+      [ "$max" -gt 0 ] && logger -t heap-temp "hottest sensor $((max / 1000)) C, load $(cut -d' ' -f1 /proc/loadavg)"
+      exit 0
+    '';
+  };
+  systemd.timers.heap-temp-log = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = { OnBootSec = "1min"; OnUnitInactiveSec = "1min"; };
+  };
+
   # wl is marked insecure (flaws reachable over Wi-Fi). It is shipped everywhere but only
   # loaded on machines that have one of the chips above; all others use kernel drivers.
-  boot.extraModulePackages = [ config.boot.kernelPackages.broadcom_sta ];
+  boot.extraModulePackages = lib.optional pkgs.stdenv.hostPlatform.isx86 config.boot.kernelPackages.broadcom_sta;
   boot.blacklistedKernelModules = lib.mkIf (!config.heap.broadcomStatic) [ "wl" ];
   nixpkgs.config.allowInsecurePredicate = pkg: lib.getName pkg == "broadcom-sta";
   # Reserve these chips for wl the moment they are found, so the kernel's own drivers (bcma, b43)
@@ -114,7 +138,9 @@ in {
   };
 
   # MacBooks: without this the fans barely react to heat
-  services.mbpfan.enable = true;
+  services.mbpfan.enable = pkgs.stdenv.hostPlatform.isx86; # Intel Macs
+  # the defaults let a MacBook reach 86 C before the fans run flat out; ask for full speed from the low 70s
+  services.mbpfan.settings.general = { low_temp = lib.mkDefault 55; high_temp = lib.mkDefault 62; max_temp = lib.mkDefault 72; };
   systemd.services.mbpfan.unitConfig.ConditionPathExists = "/sys/devices/platform/applesmc.768";
 
   hardware.bluetooth.enable = true;

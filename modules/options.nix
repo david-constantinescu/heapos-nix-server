@@ -1,13 +1,17 @@
-# Per-machine settings. The installer writes local/machine.json and local/hardware.nix.
+# Per-machine settings. The installer writes local/machine.json and local/hardware.nix; local/configuration.nix
+# is the file to edit by hand, and what it says wins.
 { config, lib, ... }:
 let
   file = ../local/machine.json;
   m = if builtins.pathExists file then builtins.fromJSON (builtins.readFile file) else { };
   hw = ../local/hardware.nix;
+  extra = ../local/extra.nix;   # your own NixOS settings for this computer; updates never touch it
+  own = ../local/configuration.nix;
   str = default: description: lib.mkOption { type = lib.types.str; inherit default description; };
   bool = default: description: lib.mkOption { type = lib.types.bool; inherit default description; };
 in {
-  imports = lib.optional (builtins.pathExists hw) hw;
+  imports = lib.optional (builtins.pathExists hw) hw ++ lib.optional (builtins.pathExists extra) extra
+    ++ lib.optional (builtins.pathExists own) own;
 
   options.heap = {
     user = str (m.user or "user") "The main user";
@@ -21,6 +25,8 @@ in {
     keyboard = str (m.keyboard or "us") "XKB layout";
     autoLogin = bool false "Start the desktop without a login screen";
     neverSleep = bool false "Never suspend, ignore the lid";
+    keepBuilds = lib.mkOption { type = lib.types.ints.unsigned; default = 0; description = "Keep this many system builds (0: delete by age)"; };
+    extras = bool (m.extras or false) "Everyday apps: video player, PDF viewer, clock, camera and so on (modules/extras.json)";
     autoUpdate = bool (m.autoUpdate or true) "Upgrade automatically";
     nvidia = bool (m.nvidia or false) "NVIDIA's proprietary driver";
     nonfree = bool (m.nonfree or true) "Use drivers and firmware that are not free software";
@@ -47,8 +53,10 @@ in {
 
   config = {
     # what was chosen for this computer wins over a preset machine's lib.mkDefault
-    networking.hostName = lib.mkIf (m ? hostName) (lib.mkForce m.hostName);
-    heap.autoLogin = lib.mkIf (m ? autoLogin) m.autoLogin;
+    networking.hostName = lib.mkIf (m ? hostName) (lib.mkOverride 900 m.hostName);
+    heap.autoLogin = lib.mkIf (m ? autoLogin) (lib.mkOverride 900 m.autoLogin);
+    # where someone coming from NixOS looks first (left alone when a file is already there)
+    systemd.tmpfiles.rules = [ "L /etc/nixos/configuration.nix - - - - /etc/heap/local/configuration.nix" ];
     environment.etc."xdg/heap/theme.json".text = builtins.toJSON { accent = config.heap.accent; mode = "dark"; wallpaper = null; };
     environment.etc."heap-keyboard".text = config.heap.keyboard;
   };
