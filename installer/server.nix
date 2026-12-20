@@ -50,8 +50,8 @@ in {
 
   # the first sign-in on the console starts the text installer (Ctrl-C leaves it)
   environment.loginShellInit = ''
-    if [ "$(tty)" = /dev/tty1 ] && [ ! -e /run/heap-install-offered ] && ! grep -q 'heap.answers=' /proc/cmdline; then
-      touch /run/heap-install-offered
+    if [ "$(tty)" = /dev/tty1 ] && [ ! -e /tmp/heap-install-offered ] && ! grep -q 'heap.answers=' /proc/cmdline; then
+      touch /tmp/heap-install-offered
       echo
       echo "Welcome to the HeapOS Server installer. Press Ctrl-C to get a shell instead."
       sudo heap-install heap-server || true
