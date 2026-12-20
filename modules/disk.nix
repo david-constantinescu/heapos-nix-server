@@ -1,7 +1,8 @@
-# The whole disk is erased and laid out from this file
+# The whole disk is erased and laid out from this file (beside other systems, the installer writes
+# local/alongside.nix instead)
 # (Computers upgraded from another NixOS keep their own disks: there the disko module is not loaded.)
 { config, lib, options, ... }: {
-  config = lib.optionalAttrs (options ? disko) { disko.devices.disk.main = {
+  config = lib.optionalAttrs (options ? disko) { disko.devices.disk = lib.mkIf (config.heap.diskMode == "whole") { main = {
     device = config.heap.disk;
     type = "disk";
     content = {
@@ -30,5 +31,5 @@
       };
     };
   };
-};
+}; };
 }

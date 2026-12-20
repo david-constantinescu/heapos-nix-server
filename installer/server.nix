@@ -5,7 +5,7 @@
 let
   fleet = import ../lib/fleet-pkgs.nix { inherit pkgs lib; };
   engine = pkgs.writeShellScriptBin "heap-install" ''
-    export PATH=${lib.makeBinPath (with pkgs; [ coreutils util-linux jq git curl gawk cryptsetup kbd ckbcomp networkmanager fleet.answers ])}:/run/wrappers/bin:/run/current-system/sw/bin:$PATH
+    export PATH=${lib.makeBinPath (with pkgs; [ coreutils util-linux gnused jq git curl gawk gptfdisk parted dosfstools btrfs-progs cryptsetup kbd ckbcomp networkmanager fleet.answers ])}:/run/wrappers/bin:/run/current-system/sw/bin:$PATH
     ${builtins.readFile ../scripts/install.sh}
   '';
   remote = pkgs.writeShellScriptBin "heap-remote" ''

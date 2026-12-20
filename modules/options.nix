@@ -18,6 +18,7 @@ in {
     fullName = str (m.fullName or "") "Their display name";
     # no real device as a default: formatting must always name one
     disk = str (m.disk or "/dev/disk/by-id/HEAP-NO-DISK-CHOSEN") "Disk the installer erases";
+    diskMode = str "whole" "whole: the drive is HeapOS's alone; free or partition: shared with other systems";
     encrypt = bool (m.encrypt or false) "Encrypt the disk with LUKS";
     timeZone = str (m.timeZone or "Europe/Bucharest") "";
     locale = str (m.locale or "en_US.UTF-8") "";
