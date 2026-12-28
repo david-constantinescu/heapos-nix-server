@@ -17,6 +17,11 @@ let
       value = { installation_mode = "normal_installed"; install_url = install a; };
     }) addons);
     Preferences."media.ffmpeg.vaapi.enabled" = { Value = true; Status = "default"; };
+    # no bookmarks on a new profile, DuckDuckGo to search with (both can be changed in Firefox)
+    NoDefaultBookmarks = true;
+    SearchEngines.Default = "DuckDuckGo";
+    # start with the windows and tabs of last time (still a choice in Firefox's own settings)
+    Preferences."browser.startup.page" = { Value = 3; Status = "default"; };
   };
   latest = a: "https://addons.mozilla.org/firefox/downloads/latest/${a.slug}/latest.xpi";
   # a Flatpak Firefox cannot see /nix or /etc: it has its own place for these rules
@@ -24,6 +29,8 @@ let
   arch = pkgs.stdenv.hostPlatform.uname.processor;
   folder = "/var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/${arch}/stable/policies";
 in {
+  # the bookmarks bar shows only once there is something on it
+  programs.firefox.autoConfig = builtins.readFile ../scripts/firefox-autoconfig.js;
   programs.firefox.policies = policies (a: "file://${pkgs.fetchurl { inherit (a) url sha256; }}");
   systemd.tmpfiles.rules = [
     "d ${folder} 0755 root root -"

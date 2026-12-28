@@ -57,7 +57,9 @@ in {
     networking.hostName = lib.mkIf (m ? hostName) (lib.mkOverride 900 m.hostName);
     heap.autoLogin = lib.mkIf (m ? autoLogin) (lib.mkOverride 900 m.autoLogin);
     # where someone coming from NixOS looks first (left alone when a file is already there)
-    systemd.tmpfiles.rules = [ "L /etc/nixos/configuration.nix - - - - /etc/heap/local/configuration.nix" ];
+    # the flake link is what makes a plain `sudo nixos-rebuild switch` build HeapOS (an existing file is left alone)
+    systemd.tmpfiles.rules = [ "L /etc/nixos/configuration.nix - - - - /etc/heap/local/configuration.nix"
+                               "L /etc/nixos/flake.nix - - - - /etc/heap/flake.nix" ];
     environment.etc."xdg/heap/theme.json".text = builtins.toJSON { accent = config.heap.accent; mode = "dark"; wallpaper = null; };
     environment.etc."heap-keyboard".text = config.heap.keyboard;
   };

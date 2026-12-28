@@ -6,12 +6,12 @@
   {"id": "printer-brother-inkjet", "group": "Printers", "name": "Brother inkjet and colour printers", "about": "Brother's own driver", "print": ["brgenml1cupswrapper"], "unfree": true},
   {"id": "printer-canon-laser", "group": "Printers", "name": "Canon laser printers", "about": "Canon's UFR II driver", "print": ["canon-cups-ufr2"], "unfree": true},
   {"id": "printer-samsung", "group": "Printers", "name": "Samsung printers", "about": "Samsung's unified driver", "print": ["samsung-unified-linux-driver"], "unfree": true},
-  {"id": "printer-dymo", "group": "Printers", "name": "Dymo label printers", "about": "LabelWriter models", "print": ["cups-dymo"], "fedora": ["dymo-cups-drivers"]},
+  {"id": "printer-dymo", "group": "Printers", "name": "Dymo label printers", "about": "LabelWriter models", "print": ["cups-dymo"], "fedora": ["dymo-cups-drivers"], "debian": ["printer-driver-dymo"]},
   {"id": "scanner-epson", "group": "Scanners", "name": "Epson scanners", "about": "Epson's own scanner driver", "scan": ["epkowa"], "unfree": true},
   {"id": "xbox-dongle", "group": "Game controllers", "name": "Xbox wireless adapter", "about": "The USB adapter for Xbox controllers", "option": "xone", "unfree": true},
-  {"id": "steam-devices", "group": "Game controllers", "name": "Steam and other controllers", "about": "Lets games reach controllers and headsets", "option": "steam", "fedora": ["steam-devices"]},
+  {"id": "steam-devices", "group": "Game controllers", "name": "Steam and other controllers", "about": "Lets games reach controllers and headsets", "option": "steam", "fedora": ["steam-devices"], "debian": ["steam-devices"]},
   {"id": "razer", "group": "Keyboards and mice", "name": "Razer devices", "about": "Lights and settings (OpenRazer)", "option": "razer"},
   {"id": "tablet", "group": "Keyboards and mice", "name": "Drawing tablets", "about": "OpenTabletDriver, for Wacom, Huion, XP-Pen and others", "option": "tablet"},
   {"id": "facetimehd", "group": "Cameras and readers", "name": "Apple FaceTime HD camera", "about": "MacBooks from 2013 on. Older ones work without it", "option": "facetimehd", "unfree": true},
-  {"id": "fingerprint", "group": "Cameras and readers", "name": "Fingerprint reader", "about": "Sign in with a finger, where the reader is supported", "option": "fingerprint", "fedora": ["fprintd", "fprintd-pam"]}
+  {"id": "fingerprint", "group": "Cameras and readers", "name": "Fingerprint reader", "about": "Sign in with a finger, where the reader is supported", "option": "fingerprint", "fedora": ["fprintd", "fprintd-pam"], "debian": ["fprintd", "libpam-fprintd"]}
 ]}

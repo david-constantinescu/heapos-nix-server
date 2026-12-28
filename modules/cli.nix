@@ -23,11 +23,23 @@ let
       </action>
     </policyconfig>
   '';
+  # Electron and Chromium don't recognise Hyprland, so they can't tell that GNOME's keyring is there
+  # and say "an OS keyring couldn't be identified": name it for them
+  app = name:
+    let package = lib.getAttrFromPath (lib.splitString "." name) pkgs;
+    in if builtins.elem name [ "vscode" "vscodium" "discord" "obsidian" "chromium" "brave" "google-chrome" ]
+        && lib.functionArgs package.override ? commandLineArgs
+      then package.override { commandLineArgs = "--password-store=gnome-libsecret"; }
+      else package;
 in {
   security.polkit.enable = true;
   # without this NixOS ships no setuid pkexec, and the store and settings can't ask for a password
   security.polkit.enablePkexecWrapper = true;
   environment.pathsToLink = [ "/share/polkit-1" ];
   environment.systemPackages = [ heap helper policy ]
-    ++ map (n: lib.getAttrFromPath (lib.splitString "." n) pkgs) wanted;
+    ++ map app wanted
+    # Python libraries can only be imported when they belong to one interpreter
+    ++ (let libraries = builtins.filter (lib.hasPrefix "python3Packages.") wanted;
+        in lib.optional (libraries != [ ]) (lib.hiPrio (pkgs.python3.withPackages
+          (ps: map (n: ps.${lib.removePrefix "python3Packages." n}) libraries))));
 }
